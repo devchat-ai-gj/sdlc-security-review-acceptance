@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 boob.yang
+name: Verify GitHub evidence (required)
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+  check_run:
+    types: [completed]
+  workflow_run:
+    workflows: [SDLC PR and queue signal, PR fast checks]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR to re-evaluate from the protected branch
+        type: number
+        required: false
+      queue_sha:
+        description: Merge group SHA when re-evaluating a queue verdict
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  decide:
+    if: github.workflow_ref == format('{0}/.github/workflows/required-checks.yml@refs/heads/{1}', github.repository, github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.repository.default_branch }}
+        persist-credentials: false
+    - name: Authenticate as the dedicated check publisher
+      id: app
+      uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+      with:
+        app-id: ${{ vars.SDLC_CHECK_APP_ID }}
+        private-key: ${{ secrets.SDLC_CHECK_APP_PRIVATE_KEY }}
+        permission-checks: write
+        permission-pull-requests: read
+        permission-contents: read
+    - name: Evaluate and publish the decision
+      env:
+        GH_TOKEN: ${{ steps.app.outputs.token }}
+      run: python3 scripts/sdlc/github_evidence.py required .github/sdlc/required-checks.json
