@@ -1,0 +1,26 @@
+{
+  "events": [
+    "pull_request",
+    "merge_group"
+  ],
+  "checks": [
+    {
+      "name": "Verify SDLC-0051 fixture",
+      "producer": "github-actions",
+      "may_be_not_applicable": false,
+      "app_id": 15368
+    }
+  ],
+  "blocking_severities": [
+    "critical",
+    "important"
+  ],
+  "exception_approvers": [
+    "security-owner"
+  ],
+  "human_approvers": [],
+  "minimum_humans": 0,
+  "claude_app_id": 5960029,
+  "queue_receipt_check": "trusted-merge-group-review",
+  "queue_receipt_app_id": 5960029
+}
