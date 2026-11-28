@@ -1,0 +1,10 @@
+{
+  "security_review": {
+    "name": "trusted-security-findings",
+    "app_id": 0,
+    "blocking_severities": [
+      "critical",
+      "high"
+    ]
+  }
+}
