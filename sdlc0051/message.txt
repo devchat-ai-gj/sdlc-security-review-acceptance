@@ -1,1 +1,1 @@
-Synthetic SDLC-0051 baseline.
+Synthetic SDLC-0051 candidate for policy checks.
